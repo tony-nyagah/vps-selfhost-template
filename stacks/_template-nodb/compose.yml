@@ -1,0 +1,26 @@
+# App without a database: `make new-app NAME=status DOMAIN=status.example.com DB=none`
+# copies this file and renames example-app to <NAME>.
+services:
+  # Service and container names must be unique across all apps (shared proxy_net DNS)
+  example-app:
+    image: ${APP_IMAGE}
+    container_name: example-app
+    restart: unless-stopped
+    env_file:
+      - .env # secrets and per-host values; created on the VPS, never committed
+    environment:
+      # Non-secret settings are committed here, so a push to main can change them.
+      # The app must listen on APP_PORT (set by `make new-app PORT=...`).
+      PORT: ${APP_PORT:-8000}
+    networks:
+      - proxy_net
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:${APP_PORT:-8000}/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  proxy_net:
+    external: true

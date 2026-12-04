@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      app:
+        description: "App to deploy (leave blank to deploy every configured app)"
+        required: false
+        default: ""
 
 concurrency:
   group: deploy
@@ -28,6 +33,19 @@ jobs:
           HOST: ${{ secrets.VPS_HOST }}
           USER_NAME: ${{ secrets.VPS_USER }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/vps-selfhost-template' }}
+          EVENT_NAME: ${{ github.event_name }}
+          APP_INPUT: ${{ inputs.app }}
         run: |
-          ssh -i ~/.ssh/id_deploy "$USER_NAME@$HOST" \
-            "cd '$DEPLOY_PATH' && git pull --ff-only && make deploy"
+          set -euo pipefail
+          # Rootless Podman needs the user's runtime dir in a non-interactive SSH session
+          prefix='export XDG_RUNTIME_DIR=/run/user/$(id -u)'
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ -n "$APP_INPUT" && ! "$APP_INPUT" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+              echo "invalid app name: $APP_INPUT" >&2; exit 1
+            fi
+            remote="git pull --ff-only && make deploy${APP_INPUT:+ APP=$APP_INPUT}"
+          else
+            # Deploy only the apps this push changed; the others keep running
+            remote='old=$(git rev-parse HEAD) && git pull --ff-only && make deploy-changed SINCE=$old'
+          fi
+          ssh -i ~/.ssh/id_deploy "$USER_NAME@$HOST" "$prefix && cd '$DEPLOY_PATH' && $remote"

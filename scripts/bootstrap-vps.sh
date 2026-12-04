@@ -10,7 +10,14 @@ fi
 sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
   ufw fail2ban curl git ca-certificates rsync \
-  podman podman-compose netavark aardvark-dns uidmap dbus-user-session
+  podman docker-compose-v2 netavark aardvark-dns uidmap dbus-user-session
+
+# `podman compose` (Podman 4.7+, Ubuntu 24.04+) hands off to Compose v2 over the Podman socket
+podman_ver="$(podman version --format '{{.Client.Version}}')"
+if [[ "$(printf '%s\n4.7.0\n' "$podman_ver" | sort -V | head -n1)" != "4.7.0" ]]; then
+  echo "Podman $podman_ver is too old: need 4.7+ for 'podman compose' (use Ubuntu 24.04 or newer)." >&2
+  exit 1
+fi
 
 # 2. Configure firewall (SSH, HTTP, HTTPS only)
 sudo ufw default deny incoming
@@ -39,6 +46,9 @@ sudo loginctl enable-linger "$USER"
 # Restarts containers with a restart policy after a reboot
 systemctl --user enable --now podman-restart.service \
   || echo "WARN: could not enable podman-restart.service; run it from a full login session (not su/sudo)." >&2
+# API socket that Compose v2 uses; recreate it if the file went missing
+systemctl --user enable --now podman.socket \
+  || echo "WARN: could not enable podman.socket; run it from a full login session (not su/sudo)." >&2
 
 # 5. Create shared edge proxy network
 podman network exists proxy_net || podman network create proxy_net

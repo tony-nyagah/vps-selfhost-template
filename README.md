@@ -45,8 +45,7 @@ Container names are DNS names on the shared `proxy_net`, so they must be unique 
 
 ## Notes
 
-* Requires Ubuntu 24.04 or newer (Podman 4.7+ with Compose v2 behind `podman compose`).
-* `scripts/bootstrap-vps.sh` prepares a fresh VPS. Rootless Podman gets the sysctl it needs to bind ports 80 and 443.
-* The deploy workflow expects the repo already cloned on the VPS, and these GitHub settings: secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, and an optional variable `DEPLOY_PATH`.
-* Backups land on the same disk by default. Set `OFFSITE_RSYNC_TARGET` to copy them elsewhere.
-* DNS, cloud firewalls, first-deploy walkthroughs and troubleshooting depend on your setup and are not covered here.
+* Requires Ubuntu 24.04 or newer.
+* `scripts/bootstrap-vps.sh` prepares a fresh VPS.
+* The deploy workflow expects the repo cloned on the VPS and GitHub secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`.
+* DNS, cloud firewalls, first-deploy walkthroughs and troubleshooting are not covered here.

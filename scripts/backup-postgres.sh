@@ -19,7 +19,6 @@ mv "$TMP_FILE" "$BACKUP_FILE"
 # Prune backups older than retention window
 find "$BACKUP_DIR" -type f -name "*.sql.gz" -mtime +"$RETENTION_DAYS" -delete
 
-# Optional offsite copy: same-disk backups do not survive a disk failure
 if [[ -n "${OFFSITE_RSYNC_TARGET:-}" ]]; then
   rsync -a --delete "$BACKUP_DIR"/ "$OFFSITE_RSYNC_TARGET"/
 fi

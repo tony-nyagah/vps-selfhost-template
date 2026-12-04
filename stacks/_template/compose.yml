@@ -5,7 +5,7 @@ services:
   example-app:
     image: ${APP_IMAGE}
     container_name: example-app
-    restart: unless-stopped
+    restart: always
     env_file:
       - .env # secrets and per-host values; created on the VPS, never committed
     environment:
@@ -28,7 +28,7 @@ services:
   db:
     image: docker.io/library/postgres:16-alpine
     container_name: example-db
-    restart: unless-stopped
+    restart: always
     labels:
       selfhost.backup: postgres # picked up by `make backup`
     environment:

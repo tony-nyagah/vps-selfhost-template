@@ -37,7 +37,6 @@ jobs:
           APP_INPUT: ${{ inputs.app }}
         run: |
           set -euo pipefail
-          # Rootless Podman needs the user's runtime dir in a non-interactive SSH session
           prefix='export XDG_RUNTIME_DIR=/run/user/$(id -u)'
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             if [[ -n "$APP_INPUT" && ! "$APP_INPUT" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then

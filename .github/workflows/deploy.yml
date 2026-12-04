@@ -45,6 +45,6 @@ jobs:
             remote="git pull --ff-only && make deploy${APP_INPUT:+ APP=$APP_INPUT}"
           else
             # Deploy only the apps this push changed; the others keep running
-            remote='old=$(git rev-parse HEAD) && git pull --ff-only && make deploy-changed SINCE=$old'
+            remote='git pull --ff-only && make deploy-changed'
           fi
           ssh -i ~/.ssh/id_deploy "$USER_NAME@$HOST" "$prefix && cd '$DEPLOY_PATH' && $remote"

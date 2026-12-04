@@ -57,10 +57,10 @@ deploy: up-core
 	done
 	$(PRUNE)
 	$(MAKE) reload-caddy
+	@test -n "$(APP)" || git rev-parse HEAD > .deployed-sha
 
-# make deploy-changed SINCE=<commit>  -> deploy only apps changed between SINCE and HEAD (what CI runs)
+# make deploy-changed [SINCE=<commit>]  -> deploy only apps changed since the last full deploy (what CI runs)
 deploy-changed:
-	@test -n "$(SINCE)" || { echo "usage: make deploy-changed SINCE=<commit>"; exit 1; }
 	./scripts/deploy-changed.sh $(SINCE)
 	$(PRUNE)
 

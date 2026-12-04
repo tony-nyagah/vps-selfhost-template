@@ -1,0 +1,15 @@
+app.example.com {
+	import security_headers
+	encode zstd gzip
+
+	reverse_proxy example-app:8000 {
+		health_uri /healthz
+		health_interval 15s
+		health_timeout 5s
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

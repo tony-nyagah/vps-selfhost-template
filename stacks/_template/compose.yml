@@ -1,0 +1,52 @@
+# Template for new apps: `make new-app NAME=blog DOMAIN=blog.example.com`
+# copies this directory and renames example-app/example-db to <NAME>/<NAME>-db.
+services:
+  # Service and container names must be unique across all apps (shared proxy_net DNS)
+  example-app:
+    image: ${APP_IMAGE}
+    container_name: example-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_internal
+      - proxy_net
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:${APP_PORT:-8000}/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: example-db
+    restart: unless-stopped
+    labels:
+      selfhost.backup: postgres # picked up by `make backup`
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+
+networks:
+  # internal: the database network has no outbound internet access
+  app_internal:
+    internal: true
+  proxy_net:
+    external: true
